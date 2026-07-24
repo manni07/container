@@ -26,12 +26,28 @@ boundary exercised by those tests.
 
 ## What was not verified
 
-The external native runtime could not pass its startup/network gate because
-VMNet reported status 1001. Consequently, no DNS alias, lifecycle, port,
-volume-persistence, CurveX `/health`, or plugin-installation proof exists.
-Docker was kept stopped; no `docker image load` or offline Docker Compose
+The VMNet 1001 prerequisite was subsequently repaired by running the executable
+from local Application Support while retaining the external data root. This is
+network-runtime evidence, not a CIIT deployment result. Docker was kept
+stopped; no CIIT image staging, `docker image load`, or offline Docker Compose
 round-trip was performed. `make check` remains incomplete because Hawkeye is
 not installed non-interactively.
+
+## CIIT adapter increment
+
+Added a separately specified CIIT native migration/rollback pair. It translates
+the known six-service Compose topology to labelled native resources, requires
+explicit SHA-256-pinned OCI archives, creates only fresh persistent volumes,
+and gates destructive Neo4j reseeding behind a matching confirmation. The
+rollback is dry-run by default and keeps all volumes unless a future verified
+snapshot makes a separate purge possible. Script tests verify checksum refusal,
+manifest redaction and permissions, and rollback guards; no live CIIT runtime
+claim is made.
+
+The full `make test` gate is currently RED for an unrelated environment-sensitive
+assertion in `TerminalProgressTests` (`Byte` rendered locally versus expected
+`bytes`). The focused Compose suite and CIIT shell suite pass. `make check`
+remains blocked by the intentionally non-automatic Hawkeye installation.
 
 The required signed commit was attempted with `git commit -S` and correctly
 refused: the configured identity `manni07 <abend_schnack@yahoo.de>` has no

@@ -9,6 +9,7 @@
 | 3 | Docker export artifacts | high | medium | total |
 | 4 | Native lifecycle executor | high | medium | labelled cleanup |
 | 5 | DNS/CurveX/Docker live gates | decisive | high | isolated only |
+| 6 | CIIT fixed-topology adapter | high | medium | manifest-bound rollback |
 
 ## Phases
 
@@ -17,6 +18,8 @@
 3. Add lifecycle mapping only after the native invocation path is validated.
 4. Execute isolated runtime DNS and CurveX pilot with user-authorized runtime.
 5. Run Docker round trip only if Docker start is separately approved.
+6. Translate CIIT manually with the fixed native adapter; do not widen the
+   generic Compose lifecycle surface from this evidence.
 
 ## Simulation scores
 

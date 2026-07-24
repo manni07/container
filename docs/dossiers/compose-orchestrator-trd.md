@@ -32,3 +32,10 @@ explicit Docker-runtime approval; it is not simulated.
 Remove the plugin package/binary and use `container compose down` first for
 labelled test resources. The feature alters no daemon protocol or core runtime
 data model. Export artifacts are new paths and are never overwritten.
+
+## CIIT adapter boundary
+
+CIIT does not use `container compose up`. The fixed CIIT mapping is implemented
+in the two scripts specified by `docs/spec/ciit-native-migration.md`: it loads
+digest-verified OCI archives, uses a labelled network and named volumes, and
+rolls back only manifest-listed resources after exact label verification.

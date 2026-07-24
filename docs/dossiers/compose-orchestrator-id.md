@@ -11,6 +11,10 @@
 6. Only after passing pure tests, assess native lifecycle/DNS with isolated
    resources. Do not make multi-service claims if alias resolution fails.
 
+7. Keep CIIT as two shell adapters with fixed argument arrays, explicit OCI
+   archive digests, owner-only manifests, and label-bound rollback; do not add
+   CIIT-specific branches to the generic Compose plugin.
+
 The direct API mapper is intentionally deferred: an argv runner avoids copying
 the core CLI's image/kernel/configuration logic. Every invocation is a fixed
 executable plus `[String]` arguments; no shell parser is permitted.

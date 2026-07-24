@@ -31,6 +31,10 @@ CLI's creation semantics without broad refactoring. A future direct
 4. Never call Docker or copy secrets during export.
 5. Remove only fully labelled project resources.
 
+CIIT is a separate fixed-topology adapter, not a relaxation of these generic
+Compose gates. Its narrower architecture and rollback contract are specified
+in `docs/spec/ciit-native-migration.md`.
+
 ## Risks and mitigations
 
 | Risk | Mitigations |

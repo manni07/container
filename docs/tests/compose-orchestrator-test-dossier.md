@@ -35,3 +35,15 @@
 Pass criterion: all selected tests pass. Runtime/Docker tests that lack a
 separate approved runtime are documented with exact commands and no success
 claim.
+
+## Phase 4: CIIT adapter
+
+1. `Tests/ScriptTests/ciit-container-scripts.sh` checks shell syntax,
+   non-mutating planning, stopped-Docker refusal before bundle creation,
+   archive checksum rejection before native invocation, owner-only manifest
+   permissions, secret redaction, and blocked data purge.
+2. With fresh Docker approval, stage each `linux/arm64` Docker image through
+   `skopeo` into a new external bundle and retain its SHA-256 manifest.
+3. With explicit runtime approval, load the verified archives; prove native DNS
+   for Neo4j/RabbitMQ/Prosody, health gates, optional seed counts, loopback UI,
+   and manifest-bound rollback with volumes preserved.

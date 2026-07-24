@@ -29,29 +29,38 @@ they do not prove plugin discovery, image export, or Docker import.
 non-interactive installation. Record this as an environment/tooling blocker,
 not a formatting success.
 
+`make test` rebuilt the complete suite but failed in existing
+`TerminalProgressTests`: the test expects the English unit `bytes`, while this
+macOS environment renders `Byte`. The focused `ComposeProjectTests` (11) and
+`Tests/ScriptTests/ciit-container-scripts.sh` pass. No progress-formatting file
+was changed because it is unrelated to the CIIT adapter.
+
 ## Runtime and migration status
 
-The native APIServer was attempted, but VMNet returned status **1001**. Do not
-claim DNS aliases, native networking, port exposure, volume persistence, or the
-CurveX pilot. Docker remains stopped. No Docker command was run, so the OCI
-archive has not been accepted by `docker image load`, and offline
-`docker compose ... up --pull never` remains a release gate.
+VMNet status **1001** was repaired by relocating the runtime executable from
+the external volume to the local Application Support directory while keeping
+the runtime app root, images, data, and network state on the ExtremeSSD. The
+native default network now has a verified NAT configuration. Docker remains
+stopped. No Docker command has been run, so image staging and Docker round-trip
+claims remain release gates.
 
 `up`, `ps`, `logs`, `stop`, and `down` intentionally fail with an unavailable
-message. Their labelled lifecycle contract and the required DNS proof remain
-unimplemented.
+message. CIIT is instead implemented as a fixed, native-command adapter in
+`scripts/ciit-container-migrate.sh`, with the separate rollback script and
+specification in `docs/spec/ciit-native-migration.md`. Its live image-load,
+DNS, health, seed, and UI gates have not yet been run.
 
 ## Safe next actions
 
-1. Resolve VMNet status 1001 without rebooting or restarting a computer/server
-   unless the operator explicitly approves it.
-2. Run the isolated native DNS, port, labelled-cleanup, and volume-persistence
-   gates in `docs/tests/compose-orchestrator-test-dossier.md`.
-3. Implement only the lifecycle executor justified by those results; preserve
-   exact project labels and never use a static-IP or hosts-file fallback.
-4. With separate approval to start Docker, export to external storage and run
-   `docker image load -i images/images.tar`, `docker compose -f compose.yaml
-   config`, and `docker compose -f compose.yaml up -d --pull never`.
+1. Obtain separate approval to start Docker, then run the CIIT
+   `stage-images --from-docker --apply` flow with installed `skopeo`; retain
+   the generated SHA-256 manifest on the ExtremeSSD.
+2. After the image gate, run the explicit CIIT apply/health/seed checks from
+   `docs/tests/compose-orchestrator-test-dossier.md`.
+3. Use the manifest-bound rollback script for any interrupted CIIT migration;
+   it preserves data volumes by default.
+4. Keep generic Compose lifecycle work separate and only implement it after
+   its own isolated DNS, port, labelled-cleanup, and persistence gates.
 5. Add the missing export/path/packaging tests listed in the open-item report,
    then rerun `make test` and `make check` once Hawkeye is available.
 6. Configure a secret signing key for `manni07 <abend_schnack@yahoo.de>` for

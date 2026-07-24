@@ -163,3 +163,12 @@ are proven.
   approved.
 - `make test`, affected integration tests, `make check`, and a signed commit
   are required before the feature is reported ready.
+
+## CIIT exception adapter
+
+CIIT is not evidence that the generic lifecycle contract is implemented. Its
+reviewed six-service topology is translated by the separate, manifest-bound
+scripts specified in [CIIT Native Container Migration](ciit-native-migration.md).
+They use only the native CLI, fresh labelled volumes, OCI archive checksums,
+and a fail-closed rollback path. Docker remains an explicitly approved source
+of images, never a runtime dependency of the adapter.
