@@ -50,10 +50,10 @@ DNS, health, seed, and UI gates have not yet been run.
 
 ## Safe next actions
 
-1. Obtain separate approval to start Docker, then run the CIIT
-   `stage-images --from-docker --apply` flow with installed `skopeo`; retain
-   the generated SHA-256 manifest on the ExtremeSSD.
-2. After the image gate, run the explicit CIIT apply/health/seed checks from
+1. The approved Docker staging gate completed with six SHA-256-verified OCI
+   archives in `ciit-stage-20260724-v3`; preserve that bundle and manifest.
+2. Obtain separate approval to start the native CIIT services, then run the
+   explicit CIIT apply/health/seed checks from
    `docs/tests/compose-orchestrator-test-dossier.md`.
 3. Use the manifest-bound rollback script for any interrupted CIIT migration;
    it preserves data volumes by default.

@@ -28,12 +28,16 @@ converts each `docker-daemon:` image to an OCI archive on the ExtremeSSD. It
 never invokes Docker Desktop, `docker pull`, `docker save`, or `docker compose
 up`. Every archive must be checksummed and every image must be `linux/arm64`.
 Direct `docker image save` input is rejected because native `container image
-load` documents OCI-compatible input only.
+load` documents OCI-compatible input only. If `skopeo` has no system policy,
+the operator may supply an owner-only, external `--skopeo-policy` file. Such a
+policy is limited to the already approved local Docker source; archive SHA-256
+verification remains mandatory before native image loading.
 
 The approved two-step transfer is deliberately explicit:
 
 ```sh
 scripts/ciit-container-migrate.sh stage-images --from-docker --apply \
+  --skopeo-policy /Volumes/ExtremeSSD/container/tooling-20260724-skopeo/local-docker-policy.json \
   --migration-id ciit-stage-20260724 --bundle /Volumes/ExtremeSSD/container/runtime-20260724-vmnet/ciit-migrations/ciit-stage-20260724
 
 scripts/ciit-container-migrate.sh apply --apply \

@@ -51,6 +51,16 @@ regression test. `make check` also passes after the repository-pinned Hawkeye
 v6.5.1 installation; the check exposed and corrected five nonconforming
 Compose license headers.
 
+With explicit Docker approval, the six already-present CIIT images were staged
+as OCI archives in the new external bundle
+`/Volumes/ExtremeSSD/container/runtime-20260724-vmnet/ciit-migrations/ciit-stage-20260724-v3`.
+The owner-only `images-staged` manifest records all six SHA-256 values; each
+archive was recomputed and matched. The staging script now uses explicit
+`:latest` tags for locally built CIIT images and accepts an explicit external
+`skopeo` policy for a source-only local Docker transfer. Native image loading
+and CIIT service startup remain deliberately unperformed pending separate
+approval.
+
 The CIIT increment is commit `5f70ad9` (`Add CIIT native migration scripts`)
 on the existing review branch. It is intentionally unsigned under the explicit
 operator exception.

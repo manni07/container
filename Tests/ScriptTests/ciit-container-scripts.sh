@@ -48,6 +48,27 @@ if "$migrate" stage-images --from-docker --apply --docker-bin "$fake_docker" --b
 fi
 [[ ! -e "$stage_bundle" ]] || { echo "failed Docker preflight created a bundle" >&2; exit 1; }
 
+fake_docker_running="$test_root/docker-running"
+printf '#! /bin/sh\n[ "$1" = info ] && exit 0\nexit 1\n' >"$fake_docker_running"
+chmod 700 "$fake_docker_running"
+fake_skopeo="$test_root/skopeo"
+skopeo_log="$test_root/skopeo.log"
+printf '#! /bin/bash\nprintf "%%s\\n" "$*" >> "%s"\nif [[ "$1" == --policy ]]; then shift 2; fi\nif [[ "$1" == copy ]]; then archive="${@: -1}"; archive="${archive#oci-archive:}"; archive="${archive%%:*}"; printf "fixture OCI archive\\n" >"$archive"; fi\n' "$skopeo_log" >"$fake_skopeo"
+chmod 700 "$fake_skopeo"
+skopeo_policy="$test_root/skopeo-policy.json"
+printf '{"default":[{"type":"insecureAcceptAnything"}]}' >"$skopeo_policy"
+chmod 600 "$skopeo_policy"
+staged_bundle="$test_root/staged-bundle"
+PATH="$test_root:$PATH" "$migrate" stage-images --from-docker --apply --docker-bin "$fake_docker_running" --skopeo-policy "$skopeo_policy" --bundle "$staged_bundle" --migration-id ciit-test6 >/dev/null
+jq -e '[.ociArchives[] | .imageReference] == ["i2vm-demonstrator-backend:latest", "i2vm-demonstrator-agents:latest", "i2vm-demonstrator-frontend:latest", "neo4j:5.26-community", "i2vm-demonstrator-prosody:latest", "rabbitmq:3.12-management"]' "$staged_bundle/manifest.json" >/dev/null || {
+    echo "stage-images did not retain the exact CIIT image tags" >&2
+    exit 1
+}
+grep -F -- "--policy $skopeo_policy inspect --override-arch arm64 docker-daemon:i2vm-demonstrator-backend:latest" "$skopeo_log" >/dev/null || {
+    echo "stage-images did not use the external policy for an explicitly tagged image" >&2
+    exit 1
+}
+
 fake_container="$test_root/container-should-not-run"
 native_log="$test_root/native.log"
 printf '#! /bin/sh\nprintf "unexpected native call\\n" >> "%s"\nexit 1\n' "$native_log" >"$fake_container"

@@ -33,6 +33,7 @@ runtime_root="$default_runtime_root"
 container_bin="container"
 [[ -x "$installed_container_bin" ]] && container_bin="$installed_container_bin"
 docker_bin="docker"
+skopeo_policy=""
 mode="plan"
 apply=false
 from_docker=false
@@ -69,6 +70,7 @@ Options:
   --source-manifest PATH    owner-only images-staged manifest to consume
   --container-bin PATH      native container CLI (required only for apply)
   --docker-bin PATH         Docker CLI (required only for stage-images)
+  --skopeo-policy PATH      policy file for the local Docker-to-OCI transfer
   --from-docker             convert an already-running Docker daemon with skopeo
   --migration-id ID         lowercase DNS-safe resource suffix
   --seed-from-cypher        explicitly seed a freshly created Neo4j volume
@@ -94,6 +96,13 @@ require_external_path() { [[ "$1" == /Volumes/ExtremeSSD/* ]] || die "path must 
 require_id() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{7,62}$ ]] || die "migration id must be lowercase DNS-safe and at least 8 characters"; }
 sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
 native() { "$container_bin" "$@"; }
+skopeo_command() {
+    if [[ -n "$skopeo_policy" ]]; then
+        skopeo --policy "$skopeo_policy" "$@"
+    else
+        skopeo "$@"
+    fi
+}
 new_id() { LC_ALL=C od -An -N6 -tx1 /dev/urandom | tr -d ' \n'; }
 
 expected_hash_for() {
@@ -306,11 +315,11 @@ stage_from_docker() {
     require_command skopeo
     mkdir "$bundle/oci"
     local image archive safe
-    for image in i2vm-demonstrator-backend i2vm-demonstrator-agents i2vm-demonstrator-frontend neo4j:5.26-community i2vm-demonstrator-prosody rabbitmq:3.12-management; do
+    for image in i2vm-demonstrator-backend:latest i2vm-demonstrator-agents:latest i2vm-demonstrator-frontend:latest neo4j:5.26-community i2vm-demonstrator-prosody:latest rabbitmq:3.12-management; do
         safe="${image//[^a-zA-Z0-9]/_}"
         archive="$bundle/oci/$safe.oci"
-        skopeo inspect --override-arch arm64 "docker-daemon:$image" >/dev/null
-        skopeo copy --override-arch arm64 "docker-daemon:$image" "oci-archive:$archive:$safe"
+        skopeo_command inspect --override-arch arm64 "docker-daemon:$image" >/dev/null
+        skopeo_command copy --override-arch arm64 "docker-daemon:$image" "oci-archive:$archive:$safe"
         oci_archives+=("$archive")
         expected_archive_hashes+=("$archive=$(sha256 "$archive")")
         archive_loaded_references+=("$archive=$safe")
@@ -333,6 +342,7 @@ while (($#)); do
         --source-manifest) shift; source_manifest="${1:-}" ;;
         --container-bin) shift; container_bin="${1:-}" ;;
         --docker-bin) shift; docker_bin="${1:-}" ;;
+        --skopeo-policy) shift; skopeo_policy="${1:-}" ;;
         --from-docker) from_docker=true ;;
         --migration-id) shift; migration_id="${1:-}" ;;
         --seed-from-cypher) seed=true ;;
@@ -379,6 +389,10 @@ if [[ "$mode" == "stage-images" ]]; then
     docker_bin="$(resolve_executable "$docker_bin")"
     "$docker_bin" info >/dev/null 2>&1 || die "Docker is not running; start it only after explicit approval"
     require_command skopeo
+    if [[ -n "$skopeo_policy" ]]; then
+        require_external_path "$skopeo_policy"
+        [[ -f "$skopeo_policy" && ! -L "$skopeo_policy" ]] || die "skopeo policy must be a regular file"
+    fi
 fi
 [[ ! -e "$bundle" ]] || die "refusing to overwrite existing migration bundle: $bundle"
 mkdir -p "$bundle"
