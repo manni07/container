@@ -49,6 +49,10 @@ assertion in `TerminalProgressTests` (`Byte` rendered locally versus expected
 `bytes`). The focused Compose suite and CIIT shell suite pass. `make check`
 remains blocked by the intentionally non-automatic Hawkeye installation.
 
+The CIIT increment is commit `5f70ad9` (`Add CIIT native migration scripts`)
+on the existing review branch. It is intentionally unsigned under the explicit
+operator exception.
+
 The required signed commit was attempted with `git commit -S` and correctly
 refused: the configured identity `manni07 <abend_schnack@yahoo.de>` has no
 local secret GPG key. The operator then explicitly approved an unsigned commit

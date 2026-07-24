@@ -73,6 +73,8 @@ Feature branch: `agent-workflow/20260724-compose-orchestrator`.
 Draft review: [manni07/container#1](https://github.com/manni07/container/pull/1).
 The commit is intentionally unsigned under the explicit operator exception;
 future commits should return to the repository signing policy once a key exists.
+The CIIT migration/rollback increment is commit `5f70ad9` on that branch and
+was pushed to the same review.
 
 ## Constraints to preserve
 
