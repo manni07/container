@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compose Orchestrator Plugin Manual</title>
+    <style>
+      body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: #172033; margin: 0 auto; max-width: 860px; padding: 2rem; }
+      h1, h2 { color: #0f3d70; }
+      code, pre { background: #f2f5f8; border-radius: 4px; }
+      code { padding: .1rem .25rem; }
+      pre { padding: 1rem; overflow-x: auto; }
+      .warning { border-left: 4px solid #b54b00; background: #fff4e8; padding: .8rem 1rem; }
+      .status { border-left: 4px solid #176b3a; background: #edf8f1; padding: .8rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Compose Orchestrator Plugin Manual</h1>
+    <p>This fork adds an intentionally narrow <code>container compose</code> plugin. It validates a supported Compose subset and can create a Docker hand-off artifact. It is not a replacement for Docker Compose.</p>
+
+    <div class="status"><strong>Implemented commands:</strong> <code>config</code> and <code>export-docker</code>.</div>
+    <div class="warning"><strong>Not implemented:</strong> <code>up</code>, <code>ps</code>, <code>logs</code>, <code>stop</code>, and <code>down</code>. They fail explicitly while native DNS and labelled lifecycle reconciliation are unproven.</div>
+
+    <h2>Validate a file</h2>
+    <pre>container compose -f compose.yaml config</pre>
+    <p>The command accepts only the documented subset and prints a redacted summary. It rejects unknown fields, host-variable interpolation, reserved labels, socket mounts, bind mounts, external resources, and other unsafe compatibility assumptions.</p>
+
+    <h2>Create a Docker hand-off</h2>
+    <pre>container compose -f compose.yaml export-docker --output ./docker-export</pre>
+    <p>The output directory must not already exist. The command writes a generated <code>compose.yaml</code>, an OCI-compatible image archive at <code>images/images.tar</code>, <code>manifest.json</code>, <code>SHA256SUMS</code>, and a README. It does not start Docker or copy <code>.env</code> files.</p>
+
+    <h2>Docker migration gate</h2>
+    <p>After explicit approval to start Docker, verify the artifact on the intended external storage:</p>
+    <pre>docker image load -i docker-export/images/images.tar
+docker compose -f docker-export/compose.yaml config
+docker compose -f docker-export/compose.yaml up -d --pull never</pre>
+    <p>Do not call the migration successful until all three commands work. Named-volume data is excluded in this release; an export is therefore not a database/data migration. Bind mounts and external resources are rejected rather than rewritten.</p>
+
+    <h2>Current runtime gate</h2>
+    <p>The current native runtime attempt is blocked by VMNet status 1001. Docker is stopped. DNS aliases, native lifecycle, port exposure, volume persistence, CurveX health, and Docker import have not been proven. See the session transfer protocol and open-item report before enabling any lifecycle implementation.</p>
+  </body>
+</html>
