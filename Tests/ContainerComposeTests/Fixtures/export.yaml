@@ -1,0 +1,9 @@
+services:
+  app:
+    image: ghcr.io/example/app:1
+    ports:
+      - 8080:8080
+    volumes:
+      - data:/var/lib/app
+volumes:
+  data: {}

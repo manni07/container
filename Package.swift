@@ -30,6 +30,7 @@ let package = Package(
     platforms: [.macOS("15")],
     products: [
         .library(name: "ContainerCommands", targets: ["ContainerCommands"]),
+        .library(name: "ContainerCompose", targets: ["ContainerCompose"]),
         .library(name: "ContainerBuild", targets: ["ContainerBuild"]),
         .library(name: "ContainerAPIService", targets: ["ContainerAPIService"]),
         .library(name: "ContainerAPIClient", targets: ["ContainerAPIClient"]),
@@ -80,6 +81,15 @@ let package = Package(
             ],
             path: "Sources/CLI"
         ),
+        .executableTarget(
+            name: "compose",
+            dependencies: [
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                "ContainerCompose",
+            ],
+            path: "Sources/Plugins/Compose",
+            exclude: ["config.toml"]
+        ),
         .testTarget(
             name: "IntegrationTests",
             dependencies: [
@@ -100,6 +110,23 @@ let package = Package(
                 "Yams",
             ],
             path: "Tests/IntegrationTests"
+        ),
+        .target(
+            name: "ContainerCompose",
+            dependencies: [
+                "Yams"
+            ],
+            path: "Sources/ContainerCompose"
+        ),
+        .testTarget(
+            name: "ContainerComposeTests",
+            dependencies: [
+                "ContainerCompose"
+            ],
+            path: "Tests/ContainerComposeTests",
+            resources: [
+                .copy("Fixtures")
+            ]
         ),
         .target(
             name: "ContainerCommands",
