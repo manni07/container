@@ -44,10 +44,12 @@ snapshot makes a separate purge possible. Script tests verify checksum refusal,
 manifest redaction and permissions, and rollback guards; no live CIIT runtime
 claim is made.
 
-The full `make test` gate is currently RED for an unrelated environment-sensitive
-assertion in `TerminalProgressTests` (`Byte` rendered locally versus expected
-`bytes`). The focused Compose suite and CIIT shell suite pass. `make check`
-remains blocked by the intentionally non-automatic Hawkeye installation.
+The full `make test` gate now passes: 576 tests in 71 suites. TerminalProgress
+used `ByteCountFormatter`, whose labels changed with the runner locale. Its
+size formatter now owns stable English binary-unit labels and has a focused
+regression test. `make check` also passes after the repository-pinned Hawkeye
+v6.5.1 installation; the check exposed and corrected five nonconforming
+Compose license headers.
 
 The CIIT increment is commit `5f70ad9` (`Add CIIT native migration scripts`)
 on the existing review branch. It is intentionally unsigned under the explicit

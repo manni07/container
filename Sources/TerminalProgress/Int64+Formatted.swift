@@ -18,8 +18,24 @@ import Foundation
 
 extension Int64 {
     func formattedSize() -> String {
-        let formattedSize = ByteCountFormatter.string(fromByteCount: self, countStyle: .binary)
-        return formattedSize
+        let units = ["bytes", "KB", "MB", "GB", "TB", "PB", "EB"]
+        guard self >= 1024 else {
+            return "\(self) \(self == 1 ? "byte" : "bytes")"
+        }
+
+        var value = Double(self)
+        var unitIndex = 0
+        while value >= 1024, unitIndex < units.count - 1 {
+            value /= 1024
+            unitIndex += 1
+        }
+
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.maximumFractionDigits = value < 10 ? 1 : 0
+        formatter.minimumFractionDigits = 0
+        let number = formatter.string(from: NSNumber(value: value)) ?? String(value)
+        return "\(number) \(units[unitIndex])"
     }
 
     func formattedSizeSpeed(from startTime: DispatchTime) -> String {
@@ -30,7 +46,7 @@ extension Int64 {
         }
 
         let speed = Double(self) / elapsedTimeSeconds
-        let formattedSpeed = ByteCountFormatter.string(fromByteCount: Int64(speed), countStyle: .binary)
+        let formattedSpeed = Int64(speed).formattedSize()
         return "\(formattedSpeed)/s"
     }
 }

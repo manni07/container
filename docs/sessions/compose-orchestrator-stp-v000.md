@@ -25,15 +25,13 @@ evidence.
 tests**. The tests cover the documented rejection and model safety boundary;
 they do not prove plugin discovery, image export, or Docker import.
 
-`make check` could not complete because `hawkeye` is unavailable for
-non-interactive installation. Record this as an environment/tooling blocker,
-not a formatting success.
+`make check` passes after installing the repository-pinned Hawkeye v6.5.1 in
+the ignored `.local/bin` directory. The run also corrected five Compose files
+whose license headers did not match the repository template.
 
-`make test` rebuilt the complete suite but failed in existing
-`TerminalProgressTests`: the test expects the English unit `bytes`, while this
-macOS environment renders `Byte`. The focused `ComposeProjectTests` (11) and
-`Tests/ScriptTests/ciit-container-scripts.sh` pass. No progress-formatting file
-was changed because it is unrelated to the CIIT adapter.
+`make test` passes: 576 tests in 71 suites. TerminalProgress no longer relies
+on `ByteCountFormatter`'s process locale; its binary-unit labels are stable for
+users and test runners. A focused regression test covers byte and KB/MB output.
 
 ## Runtime and migration status
 

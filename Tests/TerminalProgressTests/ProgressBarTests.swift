@@ -19,6 +19,14 @@ import XCTest
 @testable import TerminalProgress
 
 final class ProgressBarTests: XCTestCase {
+    func testSizeFormattingUsesStableEnglishUnits() {
+        XCTAssertEqual(Int64(1).formattedSize(), "1 byte")
+        XCTAssertEqual(Int64(2).formattedSize(), "2 bytes")
+        XCTAssertEqual(Int64(1024).formattedSize(), "1 KB")
+        XCTAssertEqual(Int64(1536).formattedSize(), "1.5 KB")
+        XCTAssertEqual(Int64(1024 * 1024).formattedSize(), "1 MB")
+    }
+
     func testSpinner() async throws {
         let config = try ProgressConfig(
             description: "Task"
